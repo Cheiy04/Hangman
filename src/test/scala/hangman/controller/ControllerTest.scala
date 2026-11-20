@@ -1,7 +1,9 @@
 package hangman.controller
 
 import hangman.common.GameInput
+import hangman.difficulty.Difficulty
 import hangman.model.{GameModel, GameState, HangmanModel}
+import hangman.state.NotStartedState
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -27,6 +29,8 @@ class ControllerTest extends AnyWordSpec with Matchers {
     override def invalidInput(): Unit = ()
 
     override def quit(): Unit = ()
+
+    override def currentPhase = NotStartedState
   }
 
   "Controller" when {
@@ -38,6 +42,38 @@ class ControllerTest extends AnyWordSpec with Matchers {
         controller.startGame()
         controller.handleInput(GameInput.Guess('a')) shouldBe false
         model.currentState.isWon shouldBe true
+      }
+
+      "start a difficulty session and continue at the same difficulty" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "hangman")
+
+        controller.handleInput(GameInput.Start("Ada", Difficulty.Hard)) shouldBe true
+        model.currentState.maxAttempts shouldBe Difficulty.Hard.attemptLimit
+
+        val word = model.currentState.word
+        word.distinct.foreach(model.guess)
+        model.currentState.isWon shouldBe true
+        controller.handleInput(GameInput.Continue) shouldBe true
+        model.currentState.maxAttempts shouldBe Difficulty.Hard.attemptLimit
+      }
+
+      "reject continuing before a session starts" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "hangman")
+
+        the[IllegalStateException] thrownBy controller.handleInput(GameInput.Continue) should
+          have message "A game session must be started before continuing."
+      }
+
+      "reject continuing before the current word is won" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "hangman")
+        controller.handleInput(GameInput.Start("Ada", Difficulty.Easy))
+
+        val error = the[IllegalStateException] thrownBy
+          controller.handleInput(GameInput.Continue)
+        error.getMessage shouldBe "A new word can only be selected after winning."
       }
 
       "start the injected model without reading input" in {

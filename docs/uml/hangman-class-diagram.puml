@@ -1,0 +1,120 @@
+@startuml HangmanClassDiagram
+title Hangman - Class and Trait Relationships
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "hangman" {
+  object Hangman {
+    +main(args: Array[String]): Unit
+  }
+}
+
+package "hangman.controller" {
+  class Controller {
+    -model: GameModel
+    -word: String
+    -maxAttempts: Int
+    +startGame(): Unit
+    +handleInput(input: GameInput): Boolean
+  }
+}
+
+package "hangman.view" {
+  class ConsoleUI {
+    -onInput: GameInput => Boolean
+    +startInput(): Unit
+    +hangmanDrawing(state: GameState): String
+    +update(update: GameUpdate): Unit
+  }
+}
+
+package "hangman.model" {
+  interface GameModel {
+    +currentState: GameState
+    +startGame(word: String, maxGuesses: Int): GameState
+    +guess(letter: Char): GameState
+    +invalidInput(): Unit
+    +quit(): Unit
+  }
+
+  class HangmanModel {
+    -state: Option[GameState]
+  }
+
+  class GameState <<case class>> {
+    +word: String
+    +guessedWords: Set[Char]
+    +attemptsLeft: Int
+    +maxAttempts: Int
+    +isWon: Boolean
+    +isGameOver: Boolean
+    +isFinished: Boolean
+    +isPlaying: Boolean
+    +maskedWord: String
+    +guess(letter: Char): GameState
+  }
+
+  enum GameEvent {
+    GameStarted
+    InvalidInput
+    Won
+    GameOver
+    Quit
+  }
+
+  class GameUpdate <<case class>> {
+    +state: GameState
+    +event: Option[GameEvent]
+  }
+}
+
+package "hangman.observer" {
+  interface Observable~T~ {
+    +addObserver(observer: Observer[T]): Unit
+    +removeObserver(observer: Observer[T]): Unit
+    #notifyObservers(value: T): Unit
+  }
+
+  interface Observer~T~ {
+    +update(value: T): Unit
+  }
+}
+
+package "hangman.common" {
+  enum GameInput {
+    Guess(letter: Char)
+    Quit
+    Invalid
+  }
+}
+
+Hangman ..> Controller : creates
+Hangman ..> HangmanModel : creates
+Hangman ..> ConsoleUI : creates
+HangmanModel ..|> GameModel
+GameModel --|> Observable~GameUpdate~
+HangmanModel *-- "0..1" GameState : stores
+Observable~T~ o-- "*" Observer~T~ : notifies
+ConsoleUI ..|> Observer~GameUpdate~
+ConsoleUI ..> GameInput : reads
+ConsoleUI ..> GameState : renders
+ConsoleUI ..> GameEvent : formats
+ConsoleUI ..> GameUpdate : receives
+Controller --> "1" GameModel : delegates to
+Controller ..> GameInput : handles
+GameUpdate --> "1" GameState
+GameUpdate o-- "0..1" GameEvent
+GameState ..> GameEvent : state determines\nWon / GameOver
+
+legend right
+  <|--  inheritance / extends
+  <|..  trait implementation / with
+  *--   composition / owned value
+  o--   aggregation / collection
+  -->   constructor-held dependency
+  ..>   usage dependency
+endlegend
+@enduml

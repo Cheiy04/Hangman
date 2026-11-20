@@ -1,6 +1,7 @@
 package hangman.view
 
 import hangman.common.GameInput
+import hangman.difficulty.Difficulty
 import hangman.model.{GameEvent, GameState, GameUpdate}
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -149,5 +150,147 @@ class ConsoleUITest extends AnyWordSpec with Matchers {
 
       received shouldBe Some(GameInput.Quit)
     }
+
+    "collect player name and difficulty at session start" in {
+      val input = new ByteArrayInputStream("Ada\neasy\nquit\n".getBytes(StandardCharsets.UTF_8))
+      var received = Vector.empty[GameInput]
+      val ui = new ConsoleUI(gameInput => {
+        received = received :+ gameInput
+        gameInput != GameInput.Quit
+      })
+
+      Console.withIn(input) {
+        ui.startSession()
+      }
+
+      received should contain(GameInput.Start("Ada", Difficulty.Easy))
+      received should contain(GameInput.Quit)
+    }
+
+    "stop the session when the name is quit" in {
+      val input = new ByteArrayInputStream("quit\n".getBytes(StandardCharsets.UTF_8))
+      var received: Option[GameInput] = None
+      val ui = new ConsoleUI(gameInput => {
+        received = Some(gameInput)
+        false
+      })
+
+      Console.withIn(input) { ui.startSession() }
+      received shouldBe Some(GameInput.Quit)
+    }
+
+    "use medium difficulty for unknown difficulty input" in {
+      val input = new ByteArrayInputStream("Ada\nexpert\nquit\n".getBytes(StandardCharsets.UTF_8))
+      var received = Vector.empty[GameInput]
+      val ui = new ConsoleUI(gameInput => {
+        received = received :+ gameInput
+        gameInput != GameInput.Quit
+      })
+
+      Console.withIn(input) { ui.startSession() }
+      received should contain(GameInput.Start("Ada", Difficulty.Medium))
+    }
+
+    "recognize yes and y as continue answers" in {
+      var ui: ConsoleUI = null
+      val input = new ByteArrayInputStream(
+        "Ada\neasy\nc\nyes".getBytes(StandardCharsets.UTF_8)
+      )
+      var received = Vector.empty[GameInput]
+      ui = new ConsoleUI(gameInput => {
+        received = received :+ gameInput
+        gameInput match {
+          case GameInput.Guess(_) =>
+            ui.update(GameUpdate(
+              GameState("c", Set('c'), 8, 8),
+              Some(GameEvent.Won)
+            ))
+            false
+          case GameInput.Continue =>
+            false
+          case _ =>
+            false
+        }
+      })
+
+      Console.withIn(input) { ui.startSession() }
+
+      received should contain(GameInput.Continue)
+    }
+
+    "recognize no and unknown answers as ending the session" in {
+      var ui: ConsoleUI = null
+      val input = new ByteArrayInputStream(
+        "Ada\neasy\nc\nno".getBytes(StandardCharsets.UTF_8)
+      )
+      var received = Vector.empty[GameInput]
+      ui = new ConsoleUI(gameInput => {
+        received = received :+ gameInput
+        gameInput match {
+          case GameInput.Guess(_) =>
+            ui.update(GameUpdate(
+              GameState("c", Set('c'), 8, 8),
+              Some(GameEvent.Won)
+            ))
+            true
+          case GameInput.Quit =>
+            false
+          case _ =>
+            false
+        }
+      })
+
+      Console.withIn(input) { ui.startSession() }
+      received should contain(GameInput.Quit)
+    }
+
+    "recognize only yes and y replay answers" in {
+      val ui = new ConsoleUI(ignoreInput)
+      ui.isContinueAnswer("yes") shouldBe true
+      ui.isContinueAnswer("y") shouldBe true
+      ui.isContinueAnswer("no") shouldBe false
+      ui.isContinueAnswer("") shouldBe false
+      ui.shouldPromptForContinue(Some(GameEvent.Won)) shouldBe true
+      ui.shouldPromptForContinue(Some(GameEvent.GameOver)) shouldBe false
+      ui.shouldPromptForContinue(None) shouldBe false
+    }
+
+    "render no scoreboard heading when the list is empty" in {
+      val output = new ByteArrayOutputStream
+      val ui = new ConsoleUI(ignoreInput, () => Vector.empty)
+      val input = new ByteArrayInputStream("Ada\neasy\nquit\n".getBytes(StandardCharsets.UTF_8))
+
+      Console.withIn(input) {
+        Console.withOut(output) {
+          ui.startSession()
+        }
+      }
+
+      output.toString(StandardCharsets.UTF_8) should not include "Scoreboard:"
+    }
+
+    "render a scoreboard heading when entries exist" in {
+      val output = new ByteArrayOutputStream
+      val ui = new ConsoleUI(
+        ignoreInput,
+        () => Vector(hangman.scoreboard.ScoreEntry(
+          hangman.user.User("Ada"),
+          12,
+          Difficulty.Hard
+        ))
+      )
+      val input = new ByteArrayInputStream("Ada\neasy\nquit\n".getBytes(StandardCharsets.UTF_8))
+
+      Console.withIn(input) {
+        Console.withOut(output) {
+          ui.startSession()
+        }
+      }
+
+      val text = output.toString(StandardCharsets.UTF_8)
+      text should include("Scoreboard:")
+      text should include("Ada: 12 (Hard)")
+    }
+
   }
 }

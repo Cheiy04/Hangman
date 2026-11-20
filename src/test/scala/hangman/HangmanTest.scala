@@ -11,7 +11,7 @@ class HangmanTest extends AnyWordSpec with Matchers {
     "started" should {
       "run a playable game loop" in {
         val output = new ByteArrayOutputStream
-        val input = new ByteArrayInputStream("quit\n".getBytes(StandardCharsets.UTF_8))
+        val input = new ByteArrayInputStream("player\neasy\nquit\n".getBytes(StandardCharsets.UTF_8))
         Console.withIn(input) {
           Console.withOut(output) { Hangman.main(Array("scala")) }
         }

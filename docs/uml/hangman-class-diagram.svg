@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Hangman class and trait relationships</title>
+  <desc id="desc">UML class diagram for the current Scala Hangman project, including MVC, observer traits, model value types, and input events.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#334155"/>
+    </marker>
+    <marker id="triangle" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto" markerUnits="strokeWidth">
+      <path d="M 0 0 L 14 7 L 0 14 z" fill="white" stroke="#334155" stroke-width="1.5"/>
+    </marker>
+    <style>
+      .title { font: 700 30px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 16px Arial, sans-serif; fill: #475569; }
+      .pkg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .pkg-name { font: 700 17px Arial, sans-serif; fill: #334155; }
+      .box { fill: white; stroke: #334155; stroke-width: 2; }
+      .header { fill: #dbeafe; stroke: #334155; stroke-width: 2; }
+      .header-trait { fill: #ede9fe; stroke: #334155; stroke-width: 2; }
+      .header-enum { fill: #dcfce7; stroke: #334155; stroke-width: 2; }
+      .name { font: 700 18px Arial, sans-serif; fill: #0f172a; }
+      .stereo { font: italic 13px Arial, sans-serif; fill: #475569; }
+      .member { font: 14px "Courier New", monospace; fill: #1e293b; }
+      .edge { stroke: #334155; stroke-width: 2; fill: none; }
+      .dashed { stroke-dasharray: 8 6; }
+      .label { font: 13px Arial, sans-serif; fill: #334155; paint-order: stroke; stroke: white; stroke-width: 5px; stroke-linejoin: round; }
+      .legend { font: 14px Arial, sans-serif; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1200" fill="#ffffff"/>
+  <text x="60" y="58" class="title">Hangman — Class and Trait Relationships</text>
+  <text x="60" y="87" class="subtitle">Current Scala 3 source model · MVC + Observer architecture · generated from src/main/scala</text>
+
+  <!-- Package containers -->
+  <rect x="50" y="125" width="350" height="175" rx="8" class="pkg"/>
+  <text x="70" y="153" class="pkg-name">hangman</text>
+  <rect x="430" y="125" width="500" height="330" rx="8" class="pkg"/>
+  <text x="450" y="153" class="pkg-name">hangman.controller / hangman.view</text>
+  <rect x="50" y="350" width="880" height="700" rx="8" class="pkg"/>
+  <text x="70" y="378" class="pkg-name">hangman.model</text>
+  <rect x="970" y="125" width="780" height="425" rx="8" class="pkg"/>
+  <text x="990" y="153" class="pkg-name">hangman.observer / hangman.common</text>
+
+  <!-- Hangman object -->
+  <rect x="80" y="180" width="290" height="90" rx="5" class="box"/>
+  <rect x="80" y="180" width="290" height="36" rx="5" class="header"/>
+  <text x="225" y="202" text-anchor="middle" class="name">Hangman</text>
+  <text x="96" y="242" class="member">+ main(args): Unit</text>
+
+  <!-- Controller -->
+  <rect x="470" y="180" width="240" height="235" rx="5" class="box"/>
+  <rect x="470" y="180" width="240" height="36" rx="5" class="header"/>
+  <text x="590" y="202" text-anchor="middle" class="name">Controller</text>
+  <text x="486" y="241" class="member">- model: GameModel</text>
+  <text x="486" y="263" class="member">- word: String</text>
+  <text x="486" y="285" class="member">- maxAttempts: Int</text>
+  <line x1="470" y1="300" x2="710" y2="300" class="edge"/>
+  <text x="486" y="326" class="member">+ startGame(): Unit</text>
+  <text x="486" y="348" class="member">+ handleInput(...): Boolean</text>
+
+  <!-- ConsoleUI -->
+  <rect x="745" y="180" width="255" height="235" rx="5" class="box"/>
+  <rect x="745" y="180" width="255" height="36" rx="5" class="header"/>
+  <text x="872" y="202" text-anchor="middle" class="name">ConsoleUI</text>
+  <text x="761" y="241" class="member">- onInput: GameInput =&gt; Boolean</text>
+  <line x1="745" y1="256" x2="1000" y2="256" class="edge"/>
+  <text x="761" y="282" class="member">+ startInput(): Unit</text>
+  <text x="761" y="304" class="member">+ hangmanDrawing(...): String</text>
+  <text x="761" y="326" class="member">+ update(...): Unit</text>
+
+  <!-- GameModel -->
+  <rect x="100" y="425" width="330" height="220" rx="5" class="box"/>
+  <rect x="100" y="425" width="330" height="52" rx="5" class="header-trait"/>
+  <text x="265" y="447" text-anchor="middle" class="stereo">&lt;&lt;trait&gt;&gt;</text>
+  <text x="265" y="468" text-anchor="middle" class="name">GameModel</text>
+  <text x="116" y="507" class="member">+ currentState: GameState</text>
+  <text x="116" y="529" class="member">+ startGame(...): GameState</text>
+  <text x="116" y="551" class="member">+ guess(...): GameState</text>
+  <text x="116" y="573" class="member">+ invalidInput(): Unit</text>
+  <text x="116" y="595" class="member">+ quit(): Unit</text>
+
+  <!-- HangmanModel -->
+  <rect x="500" y="490" width="330" height="205" rx="5" class="box"/>
+  <rect x="500" y="490" width="330" height="36" rx="5" class="header"/>
+  <text x="665" y="513" text-anchor="middle" class="name">HangmanModel</text>
+  <text x="516" y="550" class="member">- state: Option[GameState]</text>
+  <line x1="500" y1="565" x2="830" y2="565" class="edge"/>
+  <text x="516" y="591" class="member">+ currentState: GameState</text>
+  <text x="516" y="613" class="member">+ startGame(...): GameState</text>
+  <text x="516" y="635" class="member">+ guess(...): GameState</text>
+  <text x="516" y="657" class="member">+ invalidInput(): Unit</text>
+  <text x="516" y="679" class="member">+ quit(): Unit</text>
+
+  <!-- GameState -->
+  <rect x="100" y="735" width="330" height="255" rx="5" class="box"/>
+  <rect x="100" y="735" width="330" height="36" rx="5" class="header"/>
+  <text x="265" y="758" text-anchor="middle" class="name">GameState</text>
+  <text x="116" y="795" class="member">+ word: String</text>
+  <text x="116" y="817" class="member">+ guessedWords: Set[Char]</text>
+  <text x="116" y="839" class="member">+ attemptsLeft: Int</text>
+  <text x="116" y="861" class="member">+ maxAttempts: Int</text>
+  <line x1="100" y1="875" x2="430" y2="875" class="edge"/>
+  <text x="116" y="901" class="member">+ isWon / isGameOver: Boolean</text>
+  <text x="116" y="923" class="member">+ isFinished / isPlaying: Boolean</text>
+  <text x="116" y="945" class="member">+ maskedWord: String</text>
+  <text x="116" y="967" class="member">+ guess(letter): GameState</text>
+
+  <!-- GameUpdate -->
+  <rect x="500" y="760" width="330" height="145" rx="5" class="box"/>
+  <rect x="500" y="760" width="330" height="36" rx="5" class="header"/>
+  <text x="665" y="783" text-anchor="middle" class="name">GameUpdate</text>
+  <text x="516" y="821" class="member">+ state: GameState</text>
+  <text x="516" y="843" class="member">+ event: Option[GameEvent]</text>
+  <text x="516" y="875" class="stereo">&lt;&lt;case class&gt;&gt;</text>
+
+  <!-- GameEvent -->
+  <rect x="500" y="950" width="330" height="78" rx="5" class="box"/>
+  <rect x="500" y="950" width="330" height="36" rx="5" class="header-enum"/>
+  <text x="665" y="973" text-anchor="middle" class="name">GameEvent</text>
+  <text x="516" y="1008" class="member">GameStarted · InvalidInput · Won · GameOver · Quit</text>
+
+  <!-- Observer trait -->
+  <rect x="1040" y="195" width="310" height="170" rx="5" class="box"/>
+  <rect x="1040" y="195" width="310" height="52" rx="5" class="header-trait"/>
+  <text x="1195" y="217" text-anchor="middle" class="stereo">&lt;&lt;trait&gt;&gt;</text>
+  <text x="1195" y="238" text-anchor="middle" class="name">Observable[T]</text>
+  <text x="1056" y="278" class="member">- observers: Set[Observer[T]]</text>
+  <text x="1056" y="302" class="member">+ addObserver(...): Unit</text>
+  <text x="1056" y="324" class="member">+ removeObserver(...): Unit</text>
+  <text x="1056" y="346" class="member"># notifyObservers(value): Unit</text>
+
+  <rect x="1400" y="195" width="310" height="145" rx="5" class="box"/>
+  <rect x="1400" y="195" width="310" height="52" rx="5" class="header-trait"/>
+  <text x="1555" y="217" text-anchor="middle" class="stereo">&lt;&lt;trait&gt;&gt;</text>
+  <text x="1555" y="238" text-anchor="middle" class="name">Observer[T]</text>
+  <text x="1416" y="280" class="member">+ update(value: T): Unit</text>
+
+  <!-- GameInput -->
+  <rect x="1040" y="420" width="670" height="90" rx="5" class="box"/>
+  <rect x="1040" y="420" width="670" height="36" rx="5" class="header-enum"/>
+  <text x="1375" y="443" text-anchor="middle" class="name">GameInput</text>
+  <text x="1056" y="480" class="member">Guess(letter: Char) · Quit · Invalid</text>
+
+  <!-- Relationships -->
+  <path d="M 370 225 L 470 225" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="382" y="213" class="label">creates</text>
+  <path d="M 370 250 L 745 250" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="445" y="270" class="label">creates</text>
+  <path d="M 370 270 L 500 510" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="382" y="382" class="label">creates</text>
+  <path d="M 590 415 L 590 470 L 430 470" class="edge" marker-end="url(#arrow)"/>
+  <text x="445" y="458" class="label">implements</text>
+  <path d="M 265 645 L 265 735" class="edge" marker-end="url(#arrow)"/>
+  <text x="278" y="694" class="label">uses</text>
+  <path d="M 665 695 L 665 760" class="edge" marker-end="url(#arrow)"/>
+  <text x="678" y="732" class="label">stores</text>
+  <path d="M 665 905 L 665 950" class="edge" marker-end="url(#arrow)"/>
+  <text x="678" y="932" class="label">contains</text>
+  <path d="M 430 535 L 1040 280" class="edge" marker-end="url(#triangle)"/>
+  <text x="765" y="391" class="label">extends Observable[GameUpdate]</text>
+  <path d="M 830 600 L 1040 300" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="900" y="450" class="label">notifies</text>
+  <path d="M 1000 300 L 1400 270" class="edge dashed" marker-end="url(#triangle)"/>
+  <text x="1160" y="280" class="label">implements Observer[GameUpdate]</text>
+  <path d="M 590 300 L 1040 455" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="790" y="370" class="label">handles</text>
+  <path d="M 872 415 L 1375 420" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="1080" y="408" class="label">reads</text>
+  <path d="M 830 810 L 1000 810 L 1000 360 L 1040 360" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="1015" y="795" class="label">receives updates</text>
+  <path d="M 830 830 L 1040 830 L 1040 490" class="edge dashed" marker-end="url(#arrow)"/>
+  <text x="850" y="850" class="label">renders</text>
+
+  <!-- Legend -->
+  <rect x="1040" y="600" width="670" height="260" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="1065" y="635" class="name">Relationship legend</text>
+  <line x1="1065" y1="665" x2="1165" y2="665" class="edge" marker-end="url(#triangle)"/>
+  <text x="1190" y="670" class="legend">inheritance / extends</text>
+  <line x1="1065" y1="705" x2="1165" y2="705" class="edge dashed" marker-end="url(#triangle)"/>
+  <text x="1190" y="710" class="legend">trait implementation / with</text>
+  <line x1="1065" y1="745" x2="1165" y2="745" class="edge" marker-end="url(#arrow)"/>
+  <text x="1190" y="750" class="legend">dependency or usage</text>
+  <text x="1065" y="800" class="legend">Solid arrows show structural relationships;</text>
+  <text x="1065" y="823" class="legend">dashed arrows show usage or creation.</text>
+</svg>

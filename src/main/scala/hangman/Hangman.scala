@@ -9,9 +9,9 @@ object Hangman {
     val word = args.headOption.getOrElse("hangman")
     val model = new HangmanModel
     val controller = new Controller(model, word)
-    val ui = new ConsoleUI(controller.handleInput)
+    val ui = new ConsoleUI(controller.handleInput, () => controller.topScores())
     model.addObserver(ui)
-    controller.startGame()
-    ui.startInput()
+    model.addObserver(controller.scoreManagerObserver)
+    ui.startSession()
   }
 }

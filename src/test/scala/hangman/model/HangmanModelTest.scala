@@ -34,6 +34,18 @@ class HangmanModelTest extends AnyWordSpec with Matchers {
 
         observer.updates.last.event shouldBe Some(GameEvent.Quit)
       }
+
+      "not publish invalid-input updates outside the playing phase" in {
+        val model = new HangmanModel
+        val observer = new RecordingObserver
+        model.addObserver(observer)
+        model.startGame("a")
+        model.guess('a')
+
+        model.invalidInput()
+
+        observer.updates.map(_.event).count(_.contains(GameEvent.InvalidInput)) shouldBe 0
+      }
     }
 
     "receiving a guess" should {
