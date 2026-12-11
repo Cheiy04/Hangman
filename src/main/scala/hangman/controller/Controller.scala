@@ -2,7 +2,7 @@ package hangman.controller
 
 import hangman.model.factory.{GameConfiguration, GameFactory}
 import hangman.model.{GameEvent, GameModel, GameUpdate}
-import hangman.model.difficulty.{Difficulty as ModelDifficulty}
+import hangman.model.difficulty.Difficulty as ModelDifficulty
 import hangman.model.observer.Observer
 import hangman.model.scoreboard.{ScoreManager, Scoreboard}
 import hangman.model.state.WonState

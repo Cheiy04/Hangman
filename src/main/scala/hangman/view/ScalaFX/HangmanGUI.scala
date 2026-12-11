@@ -328,7 +328,7 @@ object HangmanGUI extends JFXApp3 with UiObserver {
       button.style = if alreadyGuessed then disabledKeyStyle else keyStyle
     }
     val finished = state.attemptsLeft == 0 || state.maskedWord.indexOf('_') < 0
-    undoButton.disable = !state.guessedLetters.nonEmpty || finished
+    undoButton.disable = state.guessedLetters.isEmpty || finished
     continueButton.visible = lastState.nonEmpty && state.maskedWord.indexOf('_') < 0
     continueButton.managed = continueButton.visible.value
     playAgainButton.visible = finished
