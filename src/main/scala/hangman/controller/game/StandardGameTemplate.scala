@@ -1,10 +1,10 @@
-package hangman.game
+package hangman.controller.game
 
-import hangman.difficulty.Difficulty
-import hangman.factory.{GameConfiguration, GameFactory}
+import hangman.model.difficulty.Difficulty
+import hangman.model.factory.{GameConfiguration, GameFactory}
 import hangman.model.GameModel
-import hangman.scoreboard.{ScoreEntry, ScoreManager, Scoreboard}
-import hangman.user.User
+import hangman.model.scoreboard.{ScoreEntry, ScoreManager, Scoreboard}
+import hangman.model.user.User
 
 class StandardGameTemplate(
     private val model: GameModel,

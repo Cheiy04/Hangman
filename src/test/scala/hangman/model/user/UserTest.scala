@@ -1,4 +1,4 @@
-package hangman.user
+package hangman.model.user
 
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec

@@ -1,4 +1,4 @@
-package hangman.scoreboard
+package hangman.model.scoreboard
 
 import scala.collection.mutable
 
@@ -7,6 +7,14 @@ class Scoreboard {
 
   def add(entry: ScoreEntry): Unit =
     entries.append(entry)
+
+  def remove(entry: ScoreEntry): Boolean =
+    val index = entries.lastIndexOf(entry)
+    if index < 0 then false
+    else {
+      entries.remove(index)
+      true
+    }
 
   def top(limit: Int = 10): Vector[ScoreEntry] =
     require(limit >= 0, "Scoreboard limit cannot be negative.")

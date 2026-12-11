@@ -1,8 +1,8 @@
-package hangman.scoreboard
+package hangman.model.scoreboard
 
-import hangman.difficulty.Difficulty
+import hangman.model.difficulty.Difficulty
 import hangman.model.{GameEvent, GameState, GameUpdate}
-import hangman.user.User
+import hangman.model.user.User
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -33,12 +33,12 @@ class ScoreboardTest extends AnyWordSpec with Matchers {
   }
 
   "ScoreManager" should {
-    "add a score when an observed game is won" in {
+    "add a score when a winning update is recorded" in {
       val scoreboard = new Scoreboard
       val manager = new ScoreManager(scoreboard)
       manager.startRound(User("Ada"), Difficulty.Hard)
 
-      manager.update(GameUpdate(
+      manager.record(GameUpdate(
         GameState("cat", Set('c', 'a', 't'), 3, 4),
         Some(GameEvent.Won)
       ))

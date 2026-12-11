@@ -1,9 +1,9 @@
-package hangman.game
+package hangman.controller.game
 
-import hangman.difficulty.Difficulty
+import hangman.model.difficulty.Difficulty
 import hangman.model.HangmanModel
-import hangman.scoreboard.{ScoreManager, Scoreboard}
-import hangman.user.User
+import hangman.model.scoreboard.{ScoreManager, Scoreboard}
+import hangman.model.user.User
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -106,6 +106,6 @@ class StandardGameTemplateTest extends AnyWordSpec with Matchers {
       scoreManager: ScoreManager
   ) extends StandardGameTemplate(model, user, difficulty, scoreboard, scoreManager) {
     def initialiseForTest(selected: Difficulty) = initialiseGame(selected)
-    def playForTest(config: hangman.factory.GameConfiguration) = play(config)
+    def playForTest(config: hangman.model.factory.GameConfiguration) = play(config)
   }
 }

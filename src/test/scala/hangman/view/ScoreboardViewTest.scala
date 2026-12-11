@@ -1,8 +1,6 @@
 package hangman.view
 
-import hangman.difficulty.Difficulty
-import hangman.scoreboard.ScoreEntry
-import hangman.user.User
+import hangman.controller.ScoreViewEntry
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -15,7 +13,7 @@ class ScoreboardViewTest extends AnyWordSpec with Matchers {
       val output = new ByteArrayOutputStream
       Console.withOut(output) {
         ScoreboardView.show(Vector(
-          ScoreEntry(User("Ada"), 12, Difficulty.Hard)
+          ScoreViewEntry("Ada", 12, "Hard")
         ))
       }
 
