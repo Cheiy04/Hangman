@@ -1,6 +1,6 @@
-package hangman.factory
+package hangman.model.factory
 
-import hangman.difficulty.{Difficulty, EasyWordStrategy, HardWordStrategy, MediumWordStrategy, WordSelectionStrategy}
+import hangman.model.difficulty.{Difficulty, EasyWordStrategy, HardWordStrategy, MediumWordStrategy, WordSelectionStrategy}
 
 case class GameConfiguration(
     difficulty: Difficulty,
