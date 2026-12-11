@@ -1,4 +1,4 @@
-package hangman.state
+package hangman.model.state
 
 import hangman.model.{GameEvent, GameState}
 
