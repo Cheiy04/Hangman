@@ -6,4 +6,5 @@ enum GameEvent {
   case Won
   case GameOver
   case Quit
+  case Undo
 }
