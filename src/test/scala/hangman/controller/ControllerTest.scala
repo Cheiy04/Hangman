@@ -1,9 +1,8 @@
 package hangman.controller
 
-import hangman.common.GameInput
-import hangman.difficulty.Difficulty
+import hangman.model.difficulty.{Difficulty as ModelDifficulty}
 import hangman.model.{GameModel, GameState, HangmanModel}
-import hangman.state.NotStartedState
+import hangman.model.state.NotStartedState
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
@@ -31,6 +30,12 @@ class ControllerTest extends AnyWordSpec with Matchers {
     override def quit(): Unit = ()
 
     override def currentPhase = NotStartedState
+
+    override def snapshot: Option[hangman.model.GameSnapshot] =
+      state.map(current => hangman.model.GameSnapshot(current, NotStartedState))
+
+    override def restore(snapshot: hangman.model.GameSnapshot): Unit =
+      state = Some(snapshot.state)
   }
 
   "Controller" when {
@@ -40,7 +45,7 @@ class ControllerTest extends AnyWordSpec with Matchers {
         val controller = new Controller(model, "a")
 
         controller.startGame()
-        controller.handleInput(GameInput.Guess('a')) shouldBe false
+        controller.handleInput(GameInput.Guess('a')).get shouldBe false
         model.currentState.isWon shouldBe true
       }
 
@@ -48,22 +53,22 @@ class ControllerTest extends AnyWordSpec with Matchers {
         val model = new HangmanModel
         val controller = new Controller(model, "hangman")
 
-        controller.handleInput(GameInput.Start("Ada", Difficulty.Hard)) shouldBe true
-        model.currentState.maxAttempts shouldBe Difficulty.Hard.attemptLimit
+        controller.handleInput(GameInput.Start("Ada", Difficulty.Hard)).get shouldBe true
+        model.currentState.maxAttempts shouldBe ModelDifficulty.Hard.attemptLimit
 
         val word = model.currentState.word
         word.distinct.foreach(model.guess)
         model.currentState.isWon shouldBe true
-        controller.handleInput(GameInput.Continue) shouldBe true
-        model.currentState.maxAttempts shouldBe Difficulty.Hard.attemptLimit
+        controller.handleInput(GameInput.Continue).get shouldBe true
+        model.currentState.maxAttempts shouldBe ModelDifficulty.Hard.attemptLimit
       }
 
       "reject continuing before a session starts" in {
         val model = new HangmanModel
         val controller = new Controller(model, "hangman")
 
-        the[IllegalStateException] thrownBy controller.handleInput(GameInput.Continue) should
-          have message "A game session must be started before continuing."
+        controller.handleInput(GameInput.Continue).failed.get.getMessage shouldBe
+          "A game session must be started before continuing."
       }
 
       "reject continuing before the current word is won" in {
@@ -71,9 +76,8 @@ class ControllerTest extends AnyWordSpec with Matchers {
         val controller = new Controller(model, "hangman")
         controller.handleInput(GameInput.Start("Ada", Difficulty.Easy))
 
-        val error = the[IllegalStateException] thrownBy
-          controller.handleInput(GameInput.Continue)
-        error.getMessage shouldBe "A new word can only be selected after winning."
+        controller.handleInput(GameInput.Continue).failed.get.getMessage shouldBe
+          "A new word can only be selected after winning."
       }
 
       "start the injected model without reading input" in {
@@ -88,8 +92,8 @@ class ControllerTest extends AnyWordSpec with Matchers {
         val controller = new Controller(model, "a")
         controller.startGame()
 
-        controller.handleInput(GameInput.Invalid) shouldBe true
-        controller.handleInput(GameInput.Guess('a')) shouldBe false
+        controller.handleInput(GameInput.Invalid).get shouldBe true
+        controller.handleInput(GameInput.Guess('a')).get shouldBe false
         model.currentState.isWon shouldBe true
       }
 
@@ -98,7 +102,7 @@ class ControllerTest extends AnyWordSpec with Matchers {
         val controller = new Controller(model, "a", 1)
         controller.startGame()
 
-        controller.handleInput(GameInput.Guess('z')) shouldBe false
+        controller.handleInput(GameInput.Guess('z')).get shouldBe false
         model.currentState.isGameOver shouldBe true
       }
 
@@ -107,7 +111,102 @@ class ControllerTest extends AnyWordSpec with Matchers {
         val controller = new Controller(model, "a")
         controller.startGame()
 
-        controller.handleInput(GameInput.Quit) shouldBe false
+        controller.handleInput(GameInput.Quit).get shouldBe false
+      }
+
+      "publish model updates to registered UI observers without exposing model types" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "cat")
+        var updates = Vector.empty[GameViewUpdate]
+        controller.addObserver(update => updates :+= update)
+
+        controller.startGame()
+        controller.handleInput(GameInput.Guess('c')).get
+
+        updates.map(_.event) shouldBe Vector(
+          Some(GameViewEvent.GameStarted),
+          None
+        )
+        updates.last.state.maskedWord shouldBe "c _ _"
+      }
+
+      "remove UI observers" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "cat")
+        var updates = Vector.empty[GameViewUpdate]
+        val observer: UiObserver = update => updates :+= update
+        controller.addObserver(observer)
+        controller.removeObserver(observer)
+
+        controller.startGame()
+
+        updates shouldBe empty
+      }
+
+      "forward winning updates to score management and expose view-safe scores" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "cat")
+        controller.handleInput(GameInput.Start("Ada", Difficulty.Hard)).get
+        model.currentState.word.distinct.foreach(letter => controller.handleInput(GameInput.Guess(letter)).get)
+
+        controller.topScores().head shouldBe ScoreViewEntry(
+          "Ada",
+          model.currentState.attemptsLeft * ModelDifficulty.Hard.scoreMultiplier,
+          "Hard"
+        )
+      }
+
+      "undo guesses in reverse order and restore the game phase" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "cat")
+        var updates = Vector.empty[GameViewUpdate]
+        controller.addObserver(update => updates :+= update)
+        controller.startGame()
+        controller.handleInput(GameInput.Guess('c')).get
+        controller.handleInput(GameInput.Guess('x')).get
+
+        controller.handleInput(GameInput.Undo).get shouldBe true
+        model.currentState.guessedWords shouldBe Set('c')
+        model.currentState.attemptsLeft shouldBe 6
+        model.currentPhase shouldBe hangman.model.state.PlayingState
+        updates.last.event shouldBe Some(GameViewEvent.Undo)
+
+        controller.handleInput(GameInput.Undo).get shouldBe true
+        model.currentState.guessedWords shouldBe empty
+      }
+
+      "undo a winning guess and remove its score" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "a")
+        controller.handleInput(GameInput.Start("Ada", Difficulty.Easy)).get
+        model.currentState.word.distinct.foreach { letter =>
+          controller.handleInput(GameInput.Guess(letter)).get
+        }
+        model.currentState.isWon shouldBe true
+        controller.topScores() should have size 1
+
+        controller.handleInput(GameInput.Undo).get shouldBe true
+
+        model.currentState.isPlaying shouldBe true
+        controller.topScores() shouldBe empty
+      }
+
+      "report when there is no undoable command" in {
+        val model = new HangmanModel
+        val controller = new Controller(model, "cat")
+        var updates = Vector.empty[GameViewUpdate]
+        controller.addObserver(update => updates :+= update)
+        controller.startGame()
+
+        controller.handleInput(GameInput.Undo).get shouldBe true
+        updates.last.event shouldBe Some(GameViewEvent.NothingToUndo)
+      }
+
+      "return a failed Try for a guess before the game starts" in {
+        val controller = new Controller(new HangmanModel, "cat")
+
+        controller.handleInput(GameInput.Guess('c')).failed.get.getMessage shouldBe
+          "The game has not been started."
       }
     }
   }
