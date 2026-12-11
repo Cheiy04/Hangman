@@ -1,4 +1,4 @@
-package hangman.state
+package hangman.model.state
 
 import hangman.model.GameState
 import org.scalatest.matchers.should.Matchers
