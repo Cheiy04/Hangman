@@ -1,6 +1,6 @@
-package hangman.factory
+package hangman.model.factory
 
-import hangman.difficulty.{Difficulty, EasyWordStrategy, HardWordStrategy, MediumWordStrategy}
+import hangman.model.difficulty.{Difficulty, EasyWordStrategy, HardWordStrategy, MediumWordStrategy}
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
