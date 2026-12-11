@@ -1,6 +1,6 @@
 package hangman.model
 
-import hangman.observer.Observer
+import hangman.model.observer.Observer
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
