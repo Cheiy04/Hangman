@@ -1,4 +1,4 @@
-package hangman.difficulty
+package hangman.model.difficulty
 
 import scala.util.Random
 
