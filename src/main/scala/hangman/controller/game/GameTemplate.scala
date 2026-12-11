@@ -1,8 +1,8 @@
-package hangman.game
+package hangman.controller.game
 
-import hangman.difficulty.Difficulty
-import hangman.factory.GameConfiguration
-import hangman.user.User
+import hangman.model.difficulty.Difficulty
+import hangman.model.factory.GameConfiguration
+import hangman.model.user.User
 
 trait GameTemplate {
   final def execute(): Unit = {
