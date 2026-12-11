@@ -1,4 +1,4 @@
-package hangman.difficulty
+package hangman.model.difficulty
 
 enum Difficulty(val attemptLimit: Int, val scoreMultiplier: Int) {
   case Easy extends Difficulty(8, 1)
