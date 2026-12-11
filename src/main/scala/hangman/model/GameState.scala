@@ -11,7 +11,7 @@ case class GameState(
   def isWon: Boolean =
    normalizedWord.forall(ch => guessedWords.contains(ch))
 
-  def isGameOver: Boolean = attemptsLeft <= 0
+  def isGameOver: Boolean = attemptsLeft == 0
 
   def isFinished: Boolean = isWon || isGameOver
 
@@ -37,7 +37,4 @@ case class GameState(
          copy(guessedWords = nextGuesses, attemptsLeft = attemptsLeft - 1)
   }
 
-  def victory(): Unit = println(s"You guessed it right! The word was: $word")
-
-  def gameOver(): Unit = println(s"The word was: $word. Better luck next time!")
 }
