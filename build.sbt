@@ -1,11 +1,13 @@
-scalaVersion := "3.9.0"
+ThisBuild / scalaVersion := "3.5.2"
+ThisBuild / scalacOptions ++= Seq("-encoding", "UTF-8")
 
-lazy val root = rootProject
+lazy val root = (project in file("."))
   .settings(
     name := "Hangman",
     libraryDependencies ++= Seq(
-      //You can add library dependencies here, for example,
-      //"org.scalatest" %% "scalatest" % "3.2.19" % Test,
-      //"org.scalameta" %% "munit" % "1.2.3" % Test
-    )
+      "org.scalatest" %% "scalatest" % "3.2.20" % Test,
+      "org.scalafx" %% "scalafx" % "27.0.0-R39",
+      "org.scalamock" %% "scalamock" % "7.6.3" % Test
+    ),
+    Compile / mainClass := Some("hangman.controller.Hangman")
   )

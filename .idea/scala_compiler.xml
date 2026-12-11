@@ -2,6 +2,12 @@
 <project version="4">
   <component name="ScalaCompilerConfiguration">
     <option name="separateProdTestSources" value="true" />
-    <profile name="sbt 1" modules="Hangman,Hangman.main,Hangman.test" />
+    <profile name="sbt 1" modules="Hangman" />
+    <profile name="sbt 2" modules="Hangman.main,Hangman.test">
+      <parameters>
+        <parameter value="-encoding" />
+        <parameter value="UTF-8" />
+      </parameters>
+    </profile>
   </component>
 </project>

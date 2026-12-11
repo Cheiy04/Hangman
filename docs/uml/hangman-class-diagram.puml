@@ -1,0 +1,157 @@
+@startuml HangmanClassDiagram
+title Hangman - MVC and Observer Relationships
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "hangman.controller" {
+  object Hangman {
+    +main(args: Array[String]): Unit
+  }
+
+  class Controller {
+    -model: GameModel
+    -word: String
+    -maxAttempts: Int
+    +addObserver(observer: UiObserver): Unit
+    +removeObserver(observer: UiObserver): Unit
+    +startGame(): Unit
+    +handleInput(input: GameInput): Boolean
+    +update(update: GameUpdate): Unit
+  }
+
+  enum Difficulty {
+    Easy
+    Medium
+    Hard
+  }
+
+  enum GameInput {
+    Start(userName: String, difficulty: Difficulty)
+    Guess(letter: Char)
+    Undo
+    Continue
+    Quit
+    Invalid
+  }
+
+  interface UiObserver {
+    +update(update: GameViewUpdate): Unit
+  }
+
+  class GameViewUpdate <<case class>>
+  class GameViewState <<case class>>
+  class ScoreViewEntry <<case class>>
+}
+
+package "hangman.controller.command" {
+  interface GameCommand {
+    +execute(): Try[Boolean]
+    +undo(): Try[Unit]
+  }
+
+  class GuessCommand
+  class CommandInvoker
+}
+
+package "hangman.controller.game" {
+  abstract class GameTemplate {
+    +execute(): Unit
+  }
+
+  class StandardGameTemplate
+}
+
+package "hangman.view" {
+  class ConsoleUI {
+    -onInput: GameInput => Boolean
+    +startInput(): Unit
+    +hangmanDrawing(state: GameViewState): String
+    +update(update: GameViewUpdate): Unit
+  }
+}
+
+package "hangman.model" {
+  interface GameModel {
+    +currentState: GameState
+    +startGame(word: String, maxGuesses: Int): GameState
+    +guess(letter: Char): GameState
+    +invalidInput(): Unit
+    +quit(): Unit
+  }
+
+  class HangmanModel {
+    -state: Option[GameState]
+  }
+
+  class GameState <<case class>> {
+    +word: String
+    +guessedWords: Set[Char]
+    +attemptsLeft: Int
+    +maxAttempts: Int
+    +maskedWord: String
+  }
+
+  enum GameEvent {
+    GameStarted
+    InvalidInput
+    Won
+    GameOver
+    Quit
+    Undo
+  }
+
+  class GameUpdate <<case class>> {
+    +state: GameState
+    +event: Option[GameEvent]
+  }
+}
+
+package "hangman.model.observer" {
+  interface Observable~T~ {
+    +addObserver(observer: Observer[T]): Unit
+    +removeObserver(observer: Observer[T]): Unit
+    #notifyObservers(value: T): Unit
+  }
+
+  interface Observer~T~ {
+    +update(value: T): Unit
+  }
+}
+
+Hangman ..> Controller : creates
+Hangman ..> HangmanModel : creates
+Hangman ..> ConsoleUI : creates
+HangmanModel ..|> GameModel
+GameModel --|> Observable~GameUpdate~
+HangmanModel *-- "0..1" GameState : stores
+Observable~T~ o-- "*" Observer~T~ : notifies
+Controller ..|> Observer~GameUpdate~
+Controller o-- "*" UiObserver : notifies
+ConsoleUI ..|> UiObserver
+Controller --> "1" GameModel : delegates to
+Controller ..> GameInput : handles
+Controller ..> GameViewUpdate : translates model updates
+StandardGameTemplate --|> GameTemplate
+StandardGameTemplate ..> GameModel : orchestrates
+GuessCommand ..|> GameCommand
+CommandInvoker o-- "*" GameCommand : history
+Controller --> CommandInvoker : invokes
+ConsoleUI ..> GameInput : reads
+ConsoleUI ..> GameViewState : renders
+ConsoleUI ..> GameViewUpdate : receives
+ConsoleUI ..> ScoreViewEntry : displays
+GameUpdate --> "1" GameState
+GameUpdate o-- "0..1" GameEvent
+
+legend right
+  <|--  inheritance / extends
+  <|..  trait implementation / with
+  *--   composition / owned value
+  o--   aggregation / collection
+  -->   constructor-held dependency
+  ..>   usage dependency
+endlegend
+@enduml

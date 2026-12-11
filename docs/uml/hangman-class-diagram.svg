@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Hangman MVC and Observer relationships</title>
+  <desc id="desc">The view sends input to the controller. The controller delegates to the observable model and translates model updates into view updates.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .title { font: 700 28px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 16px Arial, sans-serif; fill: #475569; }
+      .package { fill: #f8fafc; stroke: #94a3b8; stroke-width: 2; }
+      .package-title { font: 700 18px Arial, sans-serif; fill: #334155; }
+      .box { fill: white; stroke: #334155; stroke-width: 2; rx: 7; }
+      .heading { fill: #dbeafe; stroke: #334155; stroke-width: 2; }
+      .heading-model { fill: #dcfce7; stroke: #334155; stroke-width: 2; }
+      .name { font: 700 17px Arial, sans-serif; fill: #0f172a; }
+      .text { font: 14px Arial, sans-serif; fill: #334155; }
+      .flow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .label { font: 14px Arial, sans-serif; fill: #334155; }
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#fff"/>
+  <text x="50" y="52" class="title">Hangman — MVC and Observer Relationships</text>
+  <text x="50" y="82" class="subtitle">The controller is the only bridge between the model and the console UI.</text>
+
+  <rect x="35" y="120" width="330" height="450" class="package"/>
+  <text x="55" y="153" class="package-title">hangman.view</text>
+  <rect x="65" y="185" width="270" height="145" class="box"/>
+  <rect x="65" y="185" width="270" height="40" class="heading"/>
+  <text x="85" y="212" class="name">ConsoleUI</text>
+  <text x="85" y="252" class="text">implements UiObserver</text>
+  <text x="85" y="279" class="text">renders GameViewUpdate</text>
+  <text x="85" y="306" class="text">sends GameInput</text>
+  <rect x="65" y="360" width="270" height="145" class="box"/>
+  <rect x="65" y="360" width="270" height="40" class="heading"/>
+  <text x="85" y="387" class="name">View-facing data</text>
+  <text x="85" y="427" class="text">GameViewState / GameViewEvent</text>
+  <text x="85" y="454" class="text">GameViewUpdate</text>
+  <text x="85" y="481" class="text">ScoreViewEntry</text>
+
+  <rect x="435" y="120" width="330" height="450" class="package"/>
+  <text x="455" y="153" class="package-title">hangman.controller</text>
+  <rect x="465" y="185" width="270" height="145" class="box"/>
+  <rect x="465" y="185" width="270" height="40" class="heading"/>
+  <text x="485" y="212" class="name">Controller</text>
+  <text x="485" y="252" class="text">observes model updates</text>
+  <text x="485" y="279" class="text">translates to view updates</text>
+  <text x="485" y="306" class="text">handles UI input</text>
+  <rect x="465" y="360" width="270" height="145" class="box"/>
+  <rect x="465" y="360" width="270" height="40" class="heading"/>
+  <text x="485" y="387" class="name">Controller API</text>
+  <text x="485" y="427" class="text">GameInput / Difficulty / Undo</text>
+  <text x="485" y="454" class="text">GameViewUpdate</text>
+  <text x="485" y="481" class="text">UiObserver / ScoreViewEntry</text>
+  <text x="465" y="535" class="text">controller.game: session orchestration</text>
+  <text x="465" y="555" class="text">controller.command: guess history and undo</text>
+
+  <rect x="835" y="120" width="330" height="450" class="package"/>
+  <text x="855" y="153" class="package-title">hangman.model</text>
+  <rect x="865" y="185" width="270" height="145" class="box"/>
+  <rect x="865" y="185" width="270" height="40" class="heading-model"/>
+  <text x="885" y="212" class="name">HangmanModel</text>
+  <text x="885" y="252" class="text">implements GameModel</text>
+  <text x="885" y="279" class="text">Observable[GameUpdate]</text>
+  <text x="885" y="306" class="text">owns game state and events</text>
+  <rect x="865" y="360" width="270" height="145" class="box"/>
+  <rect x="865" y="360" width="270" height="40" class="heading-model"/>
+  <text x="885" y="387" class="name">Model data</text>
+  <text x="885" y="427" class="text">GameState / GameEvent</text>
+  <text x="885" y="454" class="text">difficulty / state / game</text>
+  <text x="885" y="481" class="text">scoreboard / user / factory</text>
+
+  <path d="M335 620 L465 620" class="flow"/>
+  <text x="352" y="607" class="label">GameInput</text>
+  <path d="M735 620 L865 620" class="flow"/>
+  <text x="755" y="607" class="label">model commands</text>
+  <path d="M865 680 L735 680" class="flow"/>
+  <text x="753" y="706" class="label">GameUpdate</text>
+  <path d="M465 680 L335 680" class="flow"/>
+  <text x="350" y="706" class="label">GameViewUpdate</text>
+</svg>
