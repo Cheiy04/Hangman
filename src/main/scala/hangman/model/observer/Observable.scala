@@ -1,4 +1,4 @@
-package hangman.observer
+package hangman.model.observer
 
 trait Observable[T] {
   private var observers: Set[Observer[T]] = Set.empty
