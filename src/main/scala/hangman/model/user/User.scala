@@ -1,4 +1,4 @@
-package hangman.user
+package hangman.model.user
 
 case class User(name: String) {
   require(name.trim.nonEmpty, "User name cannot be empty.")
