@@ -1,6 +1,6 @@
 package hangman.model
 
-import hangman.state.{GamePhase, NotStartedState}
+import hangman.model.state.{GamePhase, NotStartedState}
 
 class HangmanModel extends GameModel {
   private var state: Option[GameState] = None
@@ -38,4 +38,12 @@ class HangmanModel extends GameModel {
 
   def currentPhase: GamePhase = phase
 
+  def snapshot: Option[GameSnapshot] =
+    state.map(current => GameSnapshot(current, phase))
+
+  def restore(snapshot: GameSnapshot): Unit = {
+    state = Some(snapshot.state)
+    phase = snapshot.phase
+    notifyObservers(GameUpdate(snapshot.state, Some(GameEvent.Undo)))
+  }
 }
